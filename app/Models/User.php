@@ -59,6 +59,7 @@ class User extends Authenticatable implements AuditableContract, CanResetPasswor
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'created_via_sso' => 'boolean',
         'default_project_tag_ids' => 'array',
     ];
 

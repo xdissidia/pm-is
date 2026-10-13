@@ -184,7 +184,6 @@ const UserCreate = () => {
           <TextInput
             label='Email'
             placeholder='User email'
-            required
             value={form.data.email}
             onChange={e => updateValue('email', e.target.value)}
             onBlur={() => form.validate('email')}

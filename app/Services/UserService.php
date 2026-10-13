@@ -20,6 +20,8 @@ class UserService
             $avatar->storePubliclyAs('public/avatars', $filename);
 
             return "/storage/avatars/{$user->id}.jpg";
+        } elseif (blank($user->email)) {
+            return null;
         } else {
             $filepath = storage_path("app/public/avatars/{$user->id}.jpg");
 

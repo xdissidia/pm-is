@@ -35,7 +35,7 @@ const UserEdit = () => {
     name: item.name,
     phone: item.phone || '',
     rate: item.rate / 100,
-    email: item.email,
+    email: item.email || '',
     password: '',
     password_confirmation: '',
     roles: item.roles,
@@ -189,7 +189,6 @@ const UserEdit = () => {
           <TextInput
             label='Email'
             placeholder='User email'
-            required
             value={form.data.email}
             onChange={e => updateValue('email', e.target.value)}
             onBlur={() => form.validate('email')}

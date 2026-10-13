@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
@@ -24,6 +25,12 @@ class ResetPasswordController extends Controller
         $request->validate([
             'email' => 'required|email',
         ]);
+
+        if (User::where('email', $request->email)->where('created_via_sso', true)->exists()) {
+            throw ValidationException::withMessages([
+                'email' => ['This account signs in through PAGASA SSO and has no password to reset.'],
+            ]);
+        }
 
         $status = Password::sendResetLink(
             $request->only('email')

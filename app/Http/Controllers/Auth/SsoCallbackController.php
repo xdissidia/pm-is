@@ -53,6 +53,8 @@ class SsoCallbackController extends Controller
         }
 
         $profile = $response->json('user');
+        $email = filled($profile['email'] ?? null) ? $profile['email'] : null;
+        $position = filled($profile['title'] ?? null) ? $profile['title'] : null;
 
         if (empty($profile['employee_number'])) {
             Log::warning('sso.callback: profile has no employee_number', [
@@ -81,13 +83,16 @@ class SsoCallbackController extends Controller
         if ($user) {
             $user->update([
                 'name' => $profile['name'],
-                'email' => $profile['email'],
+                // Keep a locally entered email when the directory has none.
+                'email' => $email ?? $user->email,
+                // Seed from the directory once; afterwards the job title is the user's to edit.
+                'job_title' => blank($user->job_title) ? $position : $user->job_title,
             ]);
         } else {
             // Accounts predating employee numbers must be linked by an administrator first.
-            if (User::withArchived()->where('email', $profile['email'])->exists()) {
+            if ($email !== null && User::withArchived()->where('email', $email)->exists()) {
                 Log::warning('sso.callback: email taken by unlinked account, admin must link it', [
-                    'email' => $profile['email'],
+                    'email' => $email,
                     'employee_number' => $profile['employee_number'],
                 ]);
 
@@ -96,15 +101,19 @@ class SsoCallbackController extends Controller
 
             Log::info('sso.callback: provisioning new user', [
                 'employee_number' => $profile['employee_number'],
-                'email' => $profile['email'],
+                'email' => $email,
             ]);
 
-            $user = User::create([
+            $user = User::make([
                 'employee_number' => $profile['employee_number'],
                 'name' => $profile['name'],
-                'email' => $profile['email'],
+                'email' => $email,
+                'job_title' => $position,
                 'password' => Str::random(40),
             ]);
+            // Not fillable: only this callback may mark an account as SSO-managed.
+            $user->created_via_sso = true;
+            $user->save();
 
             $user->assignRole('Team Member');
         }

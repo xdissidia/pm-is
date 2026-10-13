@@ -12,26 +12,18 @@ import {
   Grid,
   Group,
   MultiSelect,
-  PasswordInput,
   Text,
   TextInput,
   Title,
 } from '@mantine/core';
 
 const ProfileIndex = () => {
-  const { auth, user, projectTags } = usePage().props;
-  const isClient = auth.user.roles.includes('client');
+  const { user, projectTags } = usePage().props;
 
   const [form, submit, updateValue] = useForm('post', route('account.profile.update', user.id), {
     _method: 'put',
     avatar: null,
-    job_title: user.job_title,
-    employee_number: user.employee_number || '',
     name: user.name,
-    phone: user.phone || '',
-    email: user.email,
-    password: '',
-    password_confirmation: '',
     default_project_tag_ids: (user.default_project_tag_ids || []).map(String),
   });
 
@@ -106,31 +98,27 @@ const ProfileIndex = () => {
 
           <TextInput
             label='Job title'
-            placeholder='e.g. Frontend Developer'
-            required
             mt='md'
-            value={form.data.job_title}
-            onChange={e => updateValue('job_title', e.target.value)}
-            error={form.errors.job_title}
+            value={user.job_title || ''}
+            readOnly
+            disabled
           />
 
           <TextInput
             label='Employee number'
-            placeholder='e.g. 2024-00123'
-            required={!isClient}
+            description='Contact an administrator to change your employee number'
             mt='md'
-            value={form.data.employee_number}
-            onChange={e => updateValue('employee_number', e.target.value)}
-            error={form.errors.employee_number}
+            value={user.employee_number || ''}
+            readOnly
+            disabled
           />
 
           <TextInput
             label='Phone'
-            placeholder='Users phone number'
             mt='md'
-            value={form.data.phone}
-            onChange={e => updateValue('phone', e.target.value)}
-            error={form.errors.phone}
+            value={user.phone || ''}
+            readOnly
+            disabled
           />
 
           <Divider
@@ -162,30 +150,10 @@ const ProfileIndex = () => {
 
           <TextInput
             label='Email'
-            placeholder='User email'
-            required
-            value={form.data.email}
-            onChange={e => updateValue('email', e.target.value)}
-            onBlur={() => form.validate('email')}
-            error={form.errors.email}
-          />
-
-          <PasswordInput
-            label='Password'
-            placeholder='User password'
-            mt='md'
-            value={form.data.password}
-            onChange={e => updateValue('password', e.target.value)}
-            error={form.errors.password}
-          />
-
-          <PasswordInput
-            label='Confirm password'
-            placeholder='Confirm password'
-            mt='md'
-            value={form.data.password_confirmation}
-            onChange={e => updateValue('password_confirmation', e.target.value)}
-            error={form.errors.password_confirmation}
+            description='Contact an administrator to change your email address'
+            value={user.email || ''}
+            readOnly
+            disabled
           />
 
           <Group
