@@ -1,0 +1,68 @@
+# Portainer stack "pmis" on .79 web-int-01 (control plane .72), Repository stack from xdissidia/pm-is production.
+# Secrets come only from the stack env (see docs/portainer-guide.md). DB is the shared int-db (network int-net).
+services:
+  pmis:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: pmis:latest
+    container_name: pmis
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${PMIS_PORT:-8123}:80"
+    volumes:
+      # Avatars and task attachments (storage/app/public), served through public/storage.
+      - /srv/pmis/storage-app:/var/www/html/storage/app
+    networks: [default, int-net]
+    environment:
+      APP_NAME: ${APP_NAME:-pm.pagasa.co}
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY:?set APP_KEY in the stack env}
+      APP_URL: ${APP_URL:-https://pm.pagasa.co}
+      ASSET_URL: ${ASSET_URL:-https://pm.pagasa.co}
+      APP_TIMEZONE: Asia/Manila
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      CLOCKWORK_ENABLE: "false"
+      DB_CONNECTION: mysql
+      DB_HOST: ${DB_HOST:-int-db}
+      DB_PORT: ${DB_PORT:-3306}
+      DB_DATABASE: ${DB_DATABASE:-pmis_production}
+      DB_USERNAME: ${DB_USERNAME:-pmis}
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in the stack env}
+      CACHE_DRIVER: file
+      SESSION_DRIVER: file
+      SESSION_LIFETIME: 1440
+      SESSION_DOMAIN: ${SESSION_DOMAIN:-pm.pagasa.co}
+      SESSION_SECURE_COOKIE: "true"
+      SANCTUM_STATEFUL_DOMAINS: ${SANCTUM_STATEFUL_DOMAINS:-pm.pagasa.co}
+      QUEUE_CONNECTION: sync
+      FILESYSTEM_DISK: local
+      # No websockets server: broadcasts are only logged.
+      BROADCAST_DRIVER: log
+      BROADCAST_CONNECTION: log
+      MAIL_MAILER: ${MAIL_MAILER:-log}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-ict@pagasa.dost.gov.ph}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-ICT - PMIS}
+      SSO_URL: ${SSO_URL:-https://sso.pagasa.co}
+      SSO_CLIENT_ID: ${SSO_CLIENT_ID:-pmis}
+      SSO_CLIENT_SECRET: ${SSO_CLIENT_SECRET:?set SSO_CLIENT_SECRET in the stack env}
+      # STORM = the ETSD support app (etits).
+      STORM_URL: ${STORM_URL:-https://support.etsd.pagasa.co}
+      STORM_API_TOKEN: ${STORM_API_TOKEN:?set STORM_API_TOKEN in the stack env}
+      STORM_VERIFY_SSL: ${STORM_VERIFY_SSL:-true}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/login"]
+      interval: 1m
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+
+networks:
+  int-net:
+    external: true

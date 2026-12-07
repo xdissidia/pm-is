@@ -93,32 +93,38 @@ import dayjs from 'dayjs';
 import Pusher from 'pusher-js';
 window.Pusher = Pusher;
 
-window.Echo = new Echo({
-  broadcaster: 'pusher',
-  key: import.meta.env.VITE_PUSHER_APP_KEY,
-  cluster: import.meta.env.VITE_PUSHER_APP_CLUSTER ?? 'mt1',
-  wsHost: import.meta.env.VITE_PUSHER_HOST
-    ? import.meta.env.VITE_PUSHER_HOST
-    : `ws-${import.meta.env.VITE_PUSHER_APP_CLUSTER}.pusher.com`,
-  wsPort: import.meta.env.VITE_PUSHER_PORT ?? 80,
-  wssPort: import.meta.env.VITE_PUSHER_PORT ?? 443,
-  forceTLS: (import.meta.env.VITE_PUSHER_SCHEME ?? 'https') === 'https',
-  enabledTransports: ['ws', 'wss'],
-  // Channel auth goes through axios: pusher-js's own XHR never sends the
-  // X-XSRF-TOKEN header, so /broadcasting/auth (behind web middleware) would
-  // 419 on every subscribe — including each Pusher reconnect after idling.
-  authorizer: channel => ({
-    authorize: (socketId, callback) => {
-      axios
-        .post('/broadcasting/auth', {
-          socket_id: socketId,
-          channel_name: channel.name,
-        })
-        .then(response => callback(null, response.data))
-        .catch(error => callback(error));
-    },
-  }),
-});
+if (import.meta.env.VITE_PUSHER_APP_KEY) {
+  window.Echo = new Echo({
+    broadcaster: 'pusher',
+    key: import.meta.env.VITE_PUSHER_APP_KEY,
+    cluster: import.meta.env.VITE_PUSHER_APP_CLUSTER ?? 'mt1',
+    wsHost: import.meta.env.VITE_PUSHER_HOST
+      ? import.meta.env.VITE_PUSHER_HOST
+      : `ws-${import.meta.env.VITE_PUSHER_APP_CLUSTER}.pusher.com`,
+    wsPort: import.meta.env.VITE_PUSHER_PORT ?? 80,
+    wssPort: import.meta.env.VITE_PUSHER_PORT ?? 443,
+    forceTLS: (import.meta.env.VITE_PUSHER_SCHEME ?? 'https') === 'https',
+    enabledTransports: ['ws', 'wss'],
+    // Channel auth goes through axios: pusher-js's own XHR never sends the
+    // X-XSRF-TOKEN header, so /broadcasting/auth (behind web middleware) would
+    // 419 on every subscribe — including each Pusher reconnect after idling.
+    authorizer: channel => ({
+      authorize: (socketId, callback) => {
+        axios
+          .post('/broadcasting/auth', {
+            socket_id: socketId,
+            channel_name: channel.name,
+          })
+          .then(response => callback(null, response.data))
+          .catch(error => callback(error));
+      },
+    }),
+  });
+} else {
+  // No websockets server configured: a no-op Echo keeps the pages working without real-time updates.
+  const channel = { listen: () => channel, notification: () => channel, stopListening: () => channel };
+  window.Echo = { private: () => channel, channel: () => channel, leave: () => {}, socketId: () => undefined };
+}
 
 // dayjs
 import relativeTime from 'dayjs/plugin/relativeTime';

@@ -109,6 +109,11 @@ To use Pusher, sign up, then create a project and copy paste app keys to `.env` 
 2. Create "OAuth Client ID", select Web application when asked for type ([link](https://console.cloud.google.com/apis/credentials)).
 3. Use generated "Client ID" and "Client secret" in the `.env` (`GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`).
 
+## Production (Portainer)
+
+Production runs as a Portainer stack built from this repository: see
+[docs/portainer-guide.md](docs/portainer-guide.md). `docker-compose.yml` is the old bind-mount setup and is not used there.
+
 ## Roadmap
 
 - [x] Kanban view.

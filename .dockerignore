@@ -1,0 +1,34 @@
+# Secrets: Portainer writes the stack env to stack.env in the build checkout.
+.env
+.env.*
+!.env.example
+stack.env
+*.env
+**/*.env
+storage/*.key
+**/*.sql
+**/*.sql.gz
+
+.git
+.github
+.cursor
+node_modules
+vendor
+tests
+docs
+docker-compose*.yml
+Dockerfile
+
+# Runtime data and caches
+bootstrap/cache/*.php
+public/build
+public/hot
+public/storage
+storage/app/public/*
+storage/logs/*
+storage/clockwork
+storage/framework/cache/data
+storage/framework/sessions/*
+storage/framework/views/*
+storage/framework/testing
+!storage/**/.gitignore
