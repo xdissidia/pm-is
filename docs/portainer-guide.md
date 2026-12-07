@@ -15,7 +15,7 @@ except the uploaded files.
 | Compose path | `docker-compose.portainer.yml` |
 | Environment | the stack env below (Advanced mode, paste) |
 
-After a push to `production`: **Pull and redeploy** with *Re-pull image and redeploy* (rebuild) on, then run any new
+After a push to `production`: **Pull and redeploy** with *Re-pull image and redeploy* **off** (the image is built here, not pulled: with it on, compose tries Docker Hub, logs `pull access denied` and skips the build) (Portainer rebuilds the image either way), then run any new
 migrations (below).
 
 ## Stack env
